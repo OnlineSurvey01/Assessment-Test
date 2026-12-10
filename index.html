@@ -795,7 +795,7 @@ function lockSurveyForTabSwitch(){
    Google Sheet, in addition to the local autosave. Leave it blank
    ('') to disable this and rely on local storage only.
 ===================================================================== */
-const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwGUzeSOm_SmUmWTeYS-QhEA_s3WkkL61ke4SEkIZzIIq2EHzKHcf-hOHazDe6u6baZ/exec';
+const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbw3NELf3CjOJhFgZmws1vRZRKJHO5-qMb6ie80yRXEckG61o1UliOoXPbyGqIHP9rxgoA/exec';
 function syncToGoogleSheet(){
   if(!GOOGLE_SHEET_WEBAPP_URL || !currentParticipantEmail) return;
   if(typeof reviewOnly !== 'undefined' && reviewOnly) return;
@@ -998,6 +998,7 @@ function collectDraft(){
     if(el.type === 'radio' || el.type === 'checkbox'){ if(el.checked) checked.push({ key: inputKey(el, sec), type: el.type }); }
     else if(el.value !== '') values[inputKey(el, sec)] = el.value;
   });
+  sec.querySelectorAll('select[id]').forEach(el=>{ if(el.value !== '') values['#'+el.id] = el.value; });
   return { flowIndex: flowIndex, pages: Object.assign({}, stagePageIndex), checked: checked, values: values, timerDeadline: timerDeadline };
 }
 function findInput(sec, key){
@@ -1015,7 +1016,7 @@ function restoreDraft(draft){
   order.forEach(c=>{ const el = findInput(sec, c.key); if(el && !el.checked && !el.disabled) el.click(); });
   Object.keys(draft.values||{}).forEach(k=>{
     const el = findInput(sec, k);
-    if(el && !el.disabled){ el.value = draft.values[k]; el.dispatchEvent(new Event('input', {bubbles:true})); }
+    if(el && !el.disabled){ el.value = draft.values[k]; el.dispatchEvent(new Event('input', {bubbles:true})); if(el.tagName === 'SELECT') el.dispatchEvent(new Event('change', {bubbles:true})); }
   });
   Object.keys(draft.pages||{}).forEach(st=>{
     if(sec.querySelector(`.qpage[data-stage="${st}"]`)) showStagePage(st, draft.pages[st]);
@@ -2214,11 +2215,11 @@ window.finishStage2 = function(auto){
 
 // ---------- BLOCK 3 (cont.): CONFIDENCE TASK — confidence on every question; robot rule on ONE randomly chosen question ----------
 // Shown right after the penalty test. Screen 1: plain explanation, worked example and one unpaid practice report
-// with feedback. Screen 2: every penalty-test question, one per page - first those skipped or not reached (an answer
+// with feedback. Screen 2: every penalty-test question, one per page - first those skipped or not answered (an answer
 // is required; Rs. 10 per correct one), then those answered (answer locked). A confidence report is required on every
 // question; after submission one question (R.stage3PaidQuestion) is paid under the robot rule.
 const STAGE3_WIN_AMOUNT = 50;      // Rs. won under the robot rule
-const STAGE3_NEW_ANSWER_PAY = 10;  // Rs. per correct answer to a question skipped / not reached in the test
+const STAGE3_NEW_ANSWER_PAY = 10;  // Rs. per correct answer to a question skipped / not answered in the test
 const STAGE3_REATTEMPT_SEC = 60;      // Part 1: seconds per skipped / not-reached question
 const STAGE3_CONF_SEC = 3*60;         // Part 2: seconds for all confidence reports
 const S3_PRACTICE = { text: 'Which of these numbers is a prime number?', opts: ['21', '27', '29', '33'], ans: 2 };
@@ -2319,9 +2320,9 @@ window.beginStage3Part2 = function(){
 function stage2StatusFor(q){
   const r = (answers.stage2 && answers.stage2.responses || {})[q.id] || {};
   if(r.chosen !== null && r.chosen !== undefined) return { status:'answered', chosen:r.chosen };
-  return { status: r.skipped ? 'skipped' : 'not_reached', chosen:null };
+  return { status: r.skipped ? 'skipped' : 'not_answered', chosen:null };
 }
-// Review Task questions. STAGE3_LIST: all 10 penalty-test questions (skipped / not reached first, then answered,
+// Review Task questions. STAGE3_LIST: all 10 penalty-test questions (skipped / not answered first, then answered,
 // each group in this participant's random order R.orderStage3). STAGE3_OPEN: the skipped / not-reached ones.
 // Pages 0 .. nOpen-1 are Part 1 (re-attempts, 1 minute each, no going back); pages nOpen .. nOpen+9 are Part 2
 // (confidence on all 10 questions, answers locked, 3 minutes in total).
@@ -2761,6 +2762,18 @@ addSection(sidx, `
       <div class="opts">${['Less than 2 years','2 to 5 years','More than 5 years'].map(x=>`<label><input type="radio" name="d_workyears" value="${x}"><span>${x}</span></label>`).join('')}</div>
     </div>
   </div>
+  <div class="card">
+    <div class="qtext">11. Your CAT percentile</div>
+    <div class="opts">
+      <label><input type="radio" name="d_catmode" value="CAT"><span>CAT percentile:</span> <input type="number" id="d_cat" min="0" max="100" step="any" placeholder="0 to 100, e.g. 92.45" style="width:170px;display:inline-block;margin-left:6px;" oninput="if(this.value!=='') document.querySelector('input[name=d_catmode][value=CAT]').checked=true"></label>
+      <label><input type="radio" name="d_catmode" value="Other"><span>Other (please specify, e.g. did not take CAT, or another exam and score):</span> <input type="text" id="d_cat_other" style="width:60%;display:inline-block;margin-left:6px;" oninput="if(this.value.trim()!=='') document.querySelector('input[name=d_catmode][value=Other]').checked=true"></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="qtext">12. State of birth</div>
+    <select id="d_birthstate" class="ddsel" onchange="document.getElementById('d_birthstate_other_box').style.display = this.value==='Other' ? 'block' : 'none'"><option value="">Select…</option><optgroup label="States"><option value="Andhra Pradesh">Andhra Pradesh</option><option value="Arunachal Pradesh">Arunachal Pradesh</option><option value="Assam">Assam</option><option value="Bihar">Bihar</option><option value="Chhattisgarh">Chhattisgarh</option><option value="Goa">Goa</option><option value="Gujarat">Gujarat</option><option value="Haryana">Haryana</option><option value="Himachal Pradesh">Himachal Pradesh</option><option value="Jharkhand">Jharkhand</option><option value="Karnataka">Karnataka</option><option value="Kerala">Kerala</option><option value="Madhya Pradesh">Madhya Pradesh</option><option value="Maharashtra">Maharashtra</option><option value="Manipur">Manipur</option><option value="Meghalaya">Meghalaya</option><option value="Mizoram">Mizoram</option><option value="Nagaland">Nagaland</option><option value="Odisha">Odisha</option><option value="Punjab">Punjab</option><option value="Rajasthan">Rajasthan</option><option value="Sikkim">Sikkim</option><option value="Tamil Nadu">Tamil Nadu</option><option value="Telangana">Telangana</option><option value="Tripura">Tripura</option><option value="Uttar Pradesh">Uttar Pradesh</option><option value="Uttarakhand">Uttarakhand</option><option value="West Bengal">West Bengal</option></optgroup><optgroup label="Union Territories"><option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option><option value="Chandigarh">Chandigarh</option><option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option><option value="Delhi">Delhi</option><option value="Jammu and Kashmir">Jammu and Kashmir</option><option value="Ladakh">Ladakh</option><option value="Lakshadweep">Lakshadweep</option><option value="Puducherry">Puducherry</option></optgroup><option value="Other">Other (born outside India)</option></select>
+    <div id="d_birthstate_other_box" style="display:none;margin-top:10px;"><div class="qtext">Please write the country of birth:</div><input type="text" id="d_birthstate_other"></div>
+  </div>
   <div class="flag" id="demoFlag" style="display:none;"></div>
   <div class="navrow"><button onclick="finishDemographics()">Finish &amp; See Summary</button></div>
 `);
@@ -2782,10 +2795,17 @@ window.finishDemographics = function(){
   if(!v('input[name=d_mathcomfort]:checked')) missing.push('9');
   const pw = v('input[name=d_priorwork]:checked');
   if(!pw || (pw==='Yes' && !v('input[name=d_workyears]:checked'))) missing.push('10');
+  const catMode = v('input[name=d_catmode]:checked');
+  const catVal = txt('d_cat'), catNum = Number(catVal);
+  const catBad = catMode === 'CAT' && (catVal === '' || !isFinite(catNum) || catNum < 0 || catNum > 100);
+  if(!catMode || catBad || (catMode === 'Other' && !txt('d_cat_other'))) missing.push('11');
+  const bs = txt('d_birthstate');
+  if(!bs || (bs === 'Other' && !txt('d_birthstate_other'))) missing.push('12');
   if(missing.length){
     const f = document.getElementById('demoFlag');
     f.textContent = 'Please answer every question before continuing. Still to answer: ' + missing.join(', ') + '.'
-      + (missing.indexOf('1') !== -1 && txt('d_age') !== '' ? ' Age must be a whole number from 20 to 55.' : '');
+      + (missing.indexOf('1') !== -1 && txt('d_age') !== '' ? ' Age must be a whole number from 20 to 55.' : '')
+      + (catBad && catVal !== '' ? ' CAT percentile must be a number from 0 to 100 (decimals allowed).' : '');
     f.style.display = 'block'; return;
   }
   answers.demographics = {
@@ -2794,6 +2814,10 @@ window.finishDemographics = function(){
     programme: document.getElementById('d_programme').value,
     section: document.getElementById('d_section').value,
     yearOfStudy: document.getElementById('d_year').value,
+    catPercentile: catMode === 'CAT' ? catVal : null,
+    catOther: catMode === 'Other' ? txt('d_cat_other') : null,
+    stateOfBirth: bs,
+    stateOfBirthOther: bs === 'Other' ? txt('d_birthstate_other') : null,
     priorDegree: (document.querySelector('input[name=d_priordegree]:checked')||{}).value || null,
     priorDegreeOther: document.getElementById('d_priordegree_other').value,
     motherEd: (document.querySelector('input[name=d_mothered]:checked')||{}).value || null,
