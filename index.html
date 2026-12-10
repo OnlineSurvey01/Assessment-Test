@@ -2654,7 +2654,7 @@ addSection(sidx, `
   <span data-calc hidden></span>
   <h1 class="sec-title">Block 4 &middot; Additional Questions</h1>
   ${renderPagedMCQ('bnt', BNT_QUESTIONS.map((q,i)=>Object.assign({}, q, {num:i+1})), {allowSkip:false, noNav:true, extraOnEveryPage:true}, 'finishBNT', 'Continue', `
-  <div class="instructions">Please answer the following question.</div>`)}
+  <div class="instructions">Please answer the following question. You earn <b>Rs. ${BNT_PAY}</b> if your answer is correct.</div>`)}
   <div class="flag" id="bntFlag" style="display:none;"></div>
 `);
 sidx++;
