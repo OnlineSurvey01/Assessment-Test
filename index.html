@@ -2641,12 +2641,20 @@ const BNT_QUESTIONS = [
   {id:'BNT4', key:'d', part:'Additional Questions', html:`In a forest 20% of mushrooms are red, 50% brown and 30% white. A red mushroom is poisonous with a probability of 20%. A mushroom that is not red is poisonous with a probability of 5%. What is the probability that a poisonous mushroom in the forest is red?`, opts:['4%','20%','50%','80%'], ans:2}
 ];
 const BNT_PAY = 10;
+// Instruction page for the four additional questions (shown once, before the questions).
+addSection(sidx, `
+  <h1 class="sec-title">Block 4 &middot; Additional Questions</h1>
+  <div class="instructions">You will now answer <b>four questions</b>. Each question appears on its own page, and all four must be answered.
+    You earn <b>Rs. ${BNT_PAY}</b> for each correct answer; an incorrect answer earns nothing and costs nothing. You may use the on-screen calculator.</div>
+  <div class="navrow"><button onclick="goTo(${sidx+1})">Start &rarr;</button></div>
+`);
+sidx++;
 const SEC_BNT = sidx;
 addSection(sidx, `
   <span data-calc hidden></span>
   <h1 class="sec-title">Block 4 &middot; Additional Questions</h1>
   ${renderPagedMCQ('bnt', BNT_QUESTIONS.map((q,i)=>Object.assign({}, q, {num:i+1})), {allowSkip:false, noNav:true, extraOnEveryPage:true}, 'finishBNT', 'Continue', `
-  <div class="instructions">Please answer the following four questions. Each question appears on its own page, and all four must be answered. You earn <b>Rs. ${BNT_PAY}</b> for each correct answer; an incorrect answer earns nothing and costs nothing. You may use the on-screen calculator.</div>`)}
+  <div class="instructions">Please answer the following question.</div>`)}
   <div class="flag" id="bntFlag" style="display:none;"></div>
 `);
 sidx++;
@@ -2726,11 +2734,23 @@ addSection(sidx, `
     <div class="qtext">2. Gender</div>
     <div class="opts">${['Male','Female','Non-binary or third gender','Prefer not to say'].map(x=>`<label><input type="radio" name="d_gender" value="${x}"><span>${x}</span></label>`).join('')}</div>
   </div>
-  <div class="card"><div class="qtext">3. Programme of study</div><select id="d_programme" class="ddsel"><option value="">Select…</option><option value="PGDM">PGDM</option><option value="PGDM-HRM">PGDM-HRM</option><option value="PGDM-BA">PGDM-BA</option></select></div>
-  <div class="card"><div class="qtext">4. Section</div><select id="d_section" class="ddsel"><option value="">Select…</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="Only one section">Only one section</option></select></div>
-  <div class="card"><div class="qtext">5. Year of study</div><select id="d_year" class="ddsel"><option value="">Select…</option><option value="1st Year">1st Year</option><option value="2nd Year">2nd Year</option></select></div>
   <div class="card">
-    <div class="qtext">6. Your prior degree</div>
+    <div class="qtext">3. Your CAT percentile</div>
+    <div class="opts">
+      <label><input type="radio" name="d_catmode" value="CAT"><span>CAT percentile:</span> <input type="number" id="d_cat" min="0" max="100" step="any" placeholder="0 to 100, e.g. 92.45" style="width:170px;display:inline-block;margin-left:6px;" oninput="if(this.value!=='') document.querySelector('input[name=d_catmode][value=CAT]').checked=true"></label>
+      <label><input type="radio" name="d_catmode" value="Other"><span>Other (please specify, e.g. did not take CAT, or another exam and score):</span> <input type="text" id="d_cat_other" style="width:60%;display:inline-block;margin-left:6px;" oninput="if(this.value.trim()!=='') document.querySelector('input[name=d_catmode][value=Other]').checked=true"></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="qtext">4. State of birth</div>
+    <select id="d_birthstate" class="ddsel" onchange="document.getElementById('d_birthstate_other_box').style.display = this.value==='Other' ? 'block' : 'none'"><option value="">Select…</option><optgroup label="States"><option value="Andhra Pradesh">Andhra Pradesh</option><option value="Arunachal Pradesh">Arunachal Pradesh</option><option value="Assam">Assam</option><option value="Bihar">Bihar</option><option value="Chhattisgarh">Chhattisgarh</option><option value="Goa">Goa</option><option value="Gujarat">Gujarat</option><option value="Haryana">Haryana</option><option value="Himachal Pradesh">Himachal Pradesh</option><option value="Jharkhand">Jharkhand</option><option value="Karnataka">Karnataka</option><option value="Kerala">Kerala</option><option value="Madhya Pradesh">Madhya Pradesh</option><option value="Maharashtra">Maharashtra</option><option value="Manipur">Manipur</option><option value="Meghalaya">Meghalaya</option><option value="Mizoram">Mizoram</option><option value="Nagaland">Nagaland</option><option value="Odisha">Odisha</option><option value="Punjab">Punjab</option><option value="Rajasthan">Rajasthan</option><option value="Sikkim">Sikkim</option><option value="Tamil Nadu">Tamil Nadu</option><option value="Telangana">Telangana</option><option value="Tripura">Tripura</option><option value="Uttar Pradesh">Uttar Pradesh</option><option value="Uttarakhand">Uttarakhand</option><option value="West Bengal">West Bengal</option></optgroup><optgroup label="Union Territories"><option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option><option value="Chandigarh">Chandigarh</option><option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option><option value="Delhi">Delhi</option><option value="Jammu and Kashmir">Jammu and Kashmir</option><option value="Ladakh">Ladakh</option><option value="Lakshadweep">Lakshadweep</option><option value="Puducherry">Puducherry</option></optgroup><option value="Other">Other (born outside India)</option></select>
+    <div id="d_birthstate_other_box" style="display:none;margin-top:10px;"><div class="qtext">Please write the country of birth:</div><input type="text" id="d_birthstate_other"></div>
+  </div>
+  <div class="card"><div class="qtext">5. Programme of study</div><select id="d_programme" class="ddsel"><option value="">Select…</option><option value="PGDM">PGDM</option><option value="PGDM-HRM">PGDM-HRM</option><option value="PGDM-BA">PGDM-BA</option></select></div>
+  <div class="card"><div class="qtext">6. Section</div><select id="d_section" class="ddsel"><option value="">Select…</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="Only one section">Only one section</option></select></div>
+  <div class="card"><div class="qtext">7. Year of study</div><select id="d_year" class="ddsel"><option value="">Select…</option><option value="1st Year">1st Year</option><option value="2nd Year">2nd Year</option></select></div>
+  <div class="card">
+    <div class="qtext">8. Your prior degree</div>
     <div class="opts">
       <label><input type="radio" name="d_priordegree" value="STEM"><span>STEM (e.g., Engineering, Computer Science, Economics, Mathematics, Physics, Biology)</span></label>
       <label><input type="radio" name="d_priordegree" value="Non-STEM"><span>Non-STEM (e.g., Business, Psychology, History, Literature)</span></label>
@@ -2738,21 +2758,21 @@ addSection(sidx, `
     </div>
   </div>
   <div class="card">
-    <div class="qtext">7. Highest parental (Mother) education</div>
+    <div class="qtext">9. Highest parental (Mother) education</div>
     <div class="opts">${['Less than secondary school','Secondary school (Class 10 or 12)','Undergraduate degree','Postgraduate degree or higher'].map(x=>`<label><input type="radio" name="d_mothered" value="${x}"><span>${x}</span></label>`).join('')}</div>
   </div>
   <div class="card">
-    <div class="qtext">8. Highest parental (Father) education</div>
+    <div class="qtext">10. Highest parental (Father) education</div>
     <div class="opts">${['Less than secondary school','Secondary school (Class 10 or 12)','Undergraduate degree','Postgraduate degree or higher'].map(x=>`<label><input type="radio" name="d_fathered" value="${x}"><span>${x}</span></label>`).join('')}</div>
   </div>
   <div class="card">
-    <div class="qtext">9. How comfortable are you reasoning with numbers?</div>
+    <div class="qtext">11. How comfortable are you reasoning with numbers?</div>
     <div class="scale5">
       ${[['1','Not at all comfortable'],['2','Slightly comfortable'],['3','Moderately comfortable'],['4','Very comfortable'],['5','Extremely comfortable']].map(([v,l])=>`<label class="pt"><input type="radio" name="d_mathcomfort" value="${v}"><span><b>${v}</b><br>${l}</span></label>`).join('')}
     </div>
   </div>
   <div class="card">
-    <div class="qtext">10. Did you have any work experience before joining your current degree?</div>
+    <div class="qtext">12. Did you have any work experience before joining your current degree?</div>
     <div class="opts">
       <label><input type="radio" name="d_priorwork" value="Yes" onchange="document.getElementById('d_workyears_box').style.display='block'"><span>Yes</span></label>
       <label><input type="radio" name="d_priorwork" value="No" onchange="document.getElementById('d_workyears_box').style.display='none'"><span>No</span></label>
@@ -2761,18 +2781,6 @@ addSection(sidx, `
       <div class="qtext">If yes, how many years?</div>
       <div class="opts">${['Less than 2 years','2 to 5 years','More than 5 years'].map(x=>`<label><input type="radio" name="d_workyears" value="${x}"><span>${x}</span></label>`).join('')}</div>
     </div>
-  </div>
-  <div class="card">
-    <div class="qtext">11. Your CAT percentile</div>
-    <div class="opts">
-      <label><input type="radio" name="d_catmode" value="CAT"><span>CAT percentile:</span> <input type="number" id="d_cat" min="0" max="100" step="any" placeholder="0 to 100, e.g. 92.45" style="width:170px;display:inline-block;margin-left:6px;" oninput="if(this.value!=='') document.querySelector('input[name=d_catmode][value=CAT]').checked=true"></label>
-      <label><input type="radio" name="d_catmode" value="Other"><span>Other (please specify, e.g. did not take CAT, or another exam and score):</span> <input type="text" id="d_cat_other" style="width:60%;display:inline-block;margin-left:6px;" oninput="if(this.value.trim()!=='') document.querySelector('input[name=d_catmode][value=Other]').checked=true"></label>
-    </div>
-  </div>
-  <div class="card">
-    <div class="qtext">12. State of birth</div>
-    <select id="d_birthstate" class="ddsel" onchange="document.getElementById('d_birthstate_other_box').style.display = this.value==='Other' ? 'block' : 'none'"><option value="">Select…</option><optgroup label="States"><option value="Andhra Pradesh">Andhra Pradesh</option><option value="Arunachal Pradesh">Arunachal Pradesh</option><option value="Assam">Assam</option><option value="Bihar">Bihar</option><option value="Chhattisgarh">Chhattisgarh</option><option value="Goa">Goa</option><option value="Gujarat">Gujarat</option><option value="Haryana">Haryana</option><option value="Himachal Pradesh">Himachal Pradesh</option><option value="Jharkhand">Jharkhand</option><option value="Karnataka">Karnataka</option><option value="Kerala">Kerala</option><option value="Madhya Pradesh">Madhya Pradesh</option><option value="Maharashtra">Maharashtra</option><option value="Manipur">Manipur</option><option value="Meghalaya">Meghalaya</option><option value="Mizoram">Mizoram</option><option value="Nagaland">Nagaland</option><option value="Odisha">Odisha</option><option value="Punjab">Punjab</option><option value="Rajasthan">Rajasthan</option><option value="Sikkim">Sikkim</option><option value="Tamil Nadu">Tamil Nadu</option><option value="Telangana">Telangana</option><option value="Tripura">Tripura</option><option value="Uttar Pradesh">Uttar Pradesh</option><option value="Uttarakhand">Uttarakhand</option><option value="West Bengal">West Bengal</option></optgroup><optgroup label="Union Territories"><option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option><option value="Chandigarh">Chandigarh</option><option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option><option value="Delhi">Delhi</option><option value="Jammu and Kashmir">Jammu and Kashmir</option><option value="Ladakh">Ladakh</option><option value="Lakshadweep">Lakshadweep</option><option value="Puducherry">Puducherry</option></optgroup><option value="Other">Other (born outside India)</option></select>
-    <div id="d_birthstate_other_box" style="display:none;margin-top:10px;"><div class="qtext">Please write the country of birth:</div><input type="text" id="d_birthstate_other"></div>
   </div>
   <div class="flag" id="demoFlag" style="display:none;"></div>
   <div class="navrow"><button onclick="finishDemographics()">Finish &amp; See Summary</button></div>
@@ -2785,22 +2793,23 @@ window.finishDemographics = function(){
   const age = Number(txt('d_age'));
   if(txt('d_age')==='' || !Number.isInteger(age) || age<20 || age>55) missing.push('1');
   if(!v('input[name=d_gender]:checked')) missing.push('2');
-  if(!txt('d_programme')) missing.push('3');
-  if(!txt('d_section')) missing.push('4');
-  if(!txt('d_year')) missing.push('5');
+  if(!txt('d_programme')) missing.push('5');
+  if(!txt('d_section')) missing.push('6');
+  if(!txt('d_year')) missing.push('7');
   const pd = v('input[name=d_priordegree]:checked');
-  if(!pd || (pd==='Other' && !txt('d_priordegree_other'))) missing.push('6');
-  if(!v('input[name=d_mothered]:checked')) missing.push('7');
-  if(!v('input[name=d_fathered]:checked')) missing.push('8');
-  if(!v('input[name=d_mathcomfort]:checked')) missing.push('9');
+  if(!pd || (pd==='Other' && !txt('d_priordegree_other'))) missing.push('8');
+  if(!v('input[name=d_mothered]:checked')) missing.push('9');
+  if(!v('input[name=d_fathered]:checked')) missing.push('10');
+  if(!v('input[name=d_mathcomfort]:checked')) missing.push('11');
   const pw = v('input[name=d_priorwork]:checked');
-  if(!pw || (pw==='Yes' && !v('input[name=d_workyears]:checked'))) missing.push('10');
+  if(!pw || (pw==='Yes' && !v('input[name=d_workyears]:checked'))) missing.push('12');
   const catMode = v('input[name=d_catmode]:checked');
   const catVal = txt('d_cat'), catNum = Number(catVal);
   const catBad = catMode === 'CAT' && (catVal === '' || !isFinite(catNum) || catNum < 0 || catNum > 100);
-  if(!catMode || catBad || (catMode === 'Other' && !txt('d_cat_other'))) missing.push('11');
+  if(!catMode || catBad || (catMode === 'Other' && !txt('d_cat_other'))) missing.push('3');
   const bs = txt('d_birthstate');
-  if(!bs || (bs === 'Other' && !txt('d_birthstate_other'))) missing.push('12');
+  if(!bs || (bs === 'Other' && !txt('d_birthstate_other'))) missing.push('4');
+  missing.sort((x,y)=>Number(x)-Number(y));
   if(missing.length){
     const f = document.getElementById('demoFlag');
     f.textContent = 'Please answer every question before continuing. Still to answer: ' + missing.join(', ') + '.'
